@@ -11,7 +11,7 @@ Standalone managed Discord bot hosting operated by Everest AI. Customers purchas
 
 The customer dashboard, instance console, admin host enrollment, capacity-aware host assignment, and authenticated outbound host-agent API are implemented. Approved plan bookings are materialized into customer instance records. See [docs/MANAGED_HOSTING_CONTROL_PLANE.md](docs/MANAGED_HOSTING_CONTROL_PLANE.md) for the customer lifecycle, agent API contract, security boundaries and Samsung M11 readiness gates.
 
-The host-side process runner, workload artifact pipeline, per-workload OS isolation, customer secret storage, log streaming, usage metering, backup/restore and production uptime monitoring are not complete. Do not accept live customer workloads or represent a paid order as a running bot until those launch gates are implemented and validated.
+A trusted-workload host-agent process-control prototype is included, but production hardening, workload artifact pipeline, per-workload OS isolation, customer secret storage, log streaming, usage metering, backup/restore and production uptime monitoring are not complete. Do not accept live customer workloads or represent a paid order as a running bot until those launch gates are implemented and validated.
 
 ## Local setup
 1. Copy `.env.example` to `.env.local`.
