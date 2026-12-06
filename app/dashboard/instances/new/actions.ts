@@ -16,8 +16,6 @@ export async function createPlanCheckout(formData:FormData){
  const rate=Number(plan[billingMode+'_rate_'+currency.toLowerCase()]);
  if(!Number.isFinite(rate)||rate<=0)redirect('/dashboard/instances/new?checkout=unpriced');
  const amount=Number((billingMode==='hourly'?rate*24:rate).toFixed(2));
- const {data:booking,error:bookingError}=await supabase.from('plan_bookings').insert({user_id:userId,plan_id:planId,instance_name:instanceName,runtime,billing_mode:billingMode,currency,status:'pending',customer_note:billingMode==='hourly'?'Initial checkout covers a 24-hour reservation estimate; live hourly metering is not yet enabled.':null}).select('id').single();
- if(bookingError||!booking)redirect('/dashboard/instances/new?checkout=failed');
  if(method==='manual'){
   const {data:rows,error}=await supabase.rpc('create_manual_plan_checkout',{
    p_plan_id:planId,p_instance_name:instanceName,p_runtime:runtime,p_billing_mode:billingMode,p_currency:currency
@@ -27,6 +25,8 @@ export async function createPlanCheckout(formData:FormData){
   revalidatePath('/dashboard/instances/new');
   redirect('/dashboard/instances/new/manual-payment?request='+order.payment_request_id+'&booking='+order.booking_id);
  }
+ const {data:booking,error:bookingError}=await supabase.from('plan_bookings').insert({user_id:userId,plan_id:planId,instance_name:instanceName,runtime,billing_mode:billingMode,currency,status:'pending',customer_note:billingMode==='hourly'?'Initial checkout covers a 24-hour reservation estimate; live hourly metering is not yet enabled.':null}).select('id').single();
+ if(bookingError||!booking)redirect('/dashboard/instances/new?checkout=failed');
  if(method==='wallet'){
   const {data,error}=await supabase.rpc('pay_plan_with_wallet',{p_booking_id:booking.id});
   if(error||!data)redirect('/dashboard/instances/new?checkout=wallet_failed');
