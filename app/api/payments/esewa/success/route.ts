@@ -1,4 +1,4 @@
-import {createHmac,timingSafeEqual,createHash} from 'node:crypto';
+import {createHmac,timingSafeEqual} from 'node:crypto';
 import {NextRequest,NextResponse} from 'next/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 export const runtime='nodejs';
@@ -27,7 +27,7 @@ export async function GET(request:NextRequest){
  const verified=await verify.json() as {status?:string;total_amount?:string;transaction_uuid?:string;ref_id?:string};
  if(verified.status!=='COMPLETE'||Number(verified.total_amount).toFixed(2)!==Number(intent.amount).toFixed(2)||verified.transaction_uuid!==intent.id)return NextResponse.redirect(new URL('/dashboard/instances/new?checkout=verification_pending',request.url));
  const ref=verified.ref_id||payload.transaction_code||intent.id;
- await admin.rpc('attach_payment_provider_reference_service',{p_intent_id:intent.id,p_provider_reference:ref});
+ await admin.rpc('set_payment_provider_reference_service',{p_intent_id:intent.id,p_provider_reference:ref});
  const {error}=await admin.rpc('settle_plan_payment_intent',{p_intent_id:intent.id,p_provider:'esewa',p_provider_reference:ref});
  if(error)return NextResponse.redirect(new URL('/dashboard/instances/new?checkout=settlement_pending',request.url));
  return NextResponse.redirect(new URL('/dashboard/instances/new?checkout=paid',request.url));
