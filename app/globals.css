@@ -1,2 +1,34 @@
-@tailwind base;@tailwind components;@tailwind utilities;
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080B0A;color:#F3F7F2}::selection{background:#B6F36B;color:#080B0A}.shell{background-image:radial-gradient(ellipse at 70% 0%,rgba(182,243,107,.09),transparent 38%),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:auto,42px 42px,42px 42px}.glass{background:rgba(16,21,18,.82);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px)}.lime-button{background:#B6F36B;color:#10150D;font-weight:700;transition:.18s}.lime-button:hover{background:#C8FF83;transform:translateY(-1px)}.outline-button{border:1px solid #344238;background:rgba(255,255,255,.025)}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{color-scheme:dark;--bg:#080b09;--panel:#0e1410;--lime:#b6f36b;--muted:#89958d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:#f3f7f2;font-feature-settings:"ss01" on,"cv11" on}
+::selection{background:var(--lime);color:#080b09}
+a{transition:color .18s ease,border-color .18s ease,background-color .18s ease}
+.site-shell{background:radial-gradient(ellipse 55% 32% at 80% 0%,rgba(182,243,107,.075),transparent 72%),radial-gradient(ellipse 35% 22% at 0% 18%,rgba(90,130,100,.07),transparent 75%),#080b09}
+.shell{background:radial-gradient(ellipse at 70% 0%,rgba(182,243,107,.08),transparent 42%),linear-gradient(rgba(255,255,255,.016) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.016) 1px,transparent 1px);background-size:auto,44px 44px,44px 44px}
+.glass{background:rgba(15,21,17,.86);border:1px solid rgba(255,255,255,.085);backdrop-filter:blur(18px)}
+.lime-button{background:var(--lime);color:#10150d;font-weight:700;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.lime-button:hover{background:#c8ff83;transform:translateY(-1px);box-shadow:0 8px 28px rgba(182,243,107,.14)}
+.lime-button:disabled{cursor:not-allowed;opacity:.55;transform:none;box-shadow:none}
+.outline-button{border:1px solid #344238;background:rgba(255,255,255,.025);color:#e5ebe5;transition:border-color .18s ease,background .18s ease}
+.outline-button:hover{border-color:rgba(182,243,107,.4);background:rgba(182,243,107,.055)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(182,243,107,.18);border-radius:999px;background:rgba(182,243,107,.045);padding:9px 13px;font-size:9px;font-weight:700;letter-spacing:.15em;color:#c8e9a5}
+.eyebrow-dot{height:6px;width:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px rgba(182,243,107,.8)}
+.section-kicker{display:flex;align-items:center;gap:12px;font-size:9px;font-weight:800;letter-spacing:.22em;color:var(--lime)}
+.section-kicker span{font-weight:600;letter-spacing:.12em;color:#59645c}
+.section-title{margin-top:18px;font-size:clamp(2.35rem,5vw,4rem);font-weight:600;line-height:1.04;letter-spacing:-.055em}
+.feature-card{border:1px solid rgba(255,255,255,.075);background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));transition:transform .22s ease,border-color .22s ease,background .22s ease}
+.feature-card:hover{transform:translateY(-3px);border-color:rgba(182,243,107,.22);background:linear-gradient(145deg,rgba(182,243,107,.055),rgba(255,255,255,.012))}
+.pricing-card{border:1px solid rgba(255,255,255,.09);background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.pricing-featured{border-color:rgba(182,243,107,.25);background:linear-gradient(145deg,rgba(182,243,107,.07),rgba(255,255,255,.012))}
+.faq-card{border:1px solid rgba(255,255,255,.075);background:rgba(255,255,255,.018);transition:border-color .18s ease}
+.faq-card:hover,.faq-card[open]{border-color:rgba(182,243,107,.2)}
+.faq-card summary::-webkit-details-marker{display:none}
+.cta-panel{border:1px solid rgba(182,243,107,.2);background:radial-gradient(ellipse at 90% 5%,rgba(182,243,107,.11),transparent 42%),linear-gradient(120deg,#111a13,#0c110e 70%)}
+input,button,summary{font:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
