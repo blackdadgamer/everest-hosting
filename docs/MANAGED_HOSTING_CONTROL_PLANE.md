@@ -72,3 +72,23 @@ The Samsung M11 is a candidate host, not yet a production VPS. Before enabling p
 ## Current implementation boundary
 
 This repository now contains the customer instance console, admin host enrollment, capacity-aware instance assignment, authenticated heartbeat/command APIs, and a trusted-workload process-control prototype in host-agent/. It does not yet include a production-hardened host runner, artifact deployment pipeline, encrypted customer secrets, per-workload OS isolation, log streaming, metering/charging worker, automated backup/restore or real public uptime checks. The control plane must not be marketed as fully provisioned until those components are deployed and independently validated.
+
+## Customer instance HTTP API
+
+All customer routes use the signed-in Supabase session and enforce instance ownership with the authenticated user ID. The service-role key is never exposed to the browser.
+
+### Read an instance and its available controls
+
+GET /api/instances/{instance_id}
+
+Returns the instance lifecycle state, assigned-host health and booleans indicating whether Start, Stop and Restart are currently available. A missing or unowned instance returns 404.
+
+### Request a lifecycle action
+
+POST /api/instances/{instance_id}
+
+JSON body: { "action": "start" | "stop" | "restart" }
+
+A successful request returns HTTP 202 with a command ID and queued status. This means the request was accepted into the host command queue; it does not mean the process has started or stopped yet. The host agent executes the allowlisted command and acknowledges it. The instance status changes only after successful host acknowledgement or subsequent host telemetry.
+
+The route rejects cross-origin browser requests, validates the action allowlist, and delegates ownership, host availability, current-state and duplicate-command checks to the database RPC. The existing dashboard server action uses the same RPC, so both interfaces share the same authorization and lifecycle rules.
