@@ -19,11 +19,13 @@ export async function createPlanCheckout(formData:FormData){
  const {data:booking,error:bookingError}=await supabase.from('plan_bookings').insert({user_id:userId,plan_id:planId,instance_name:instanceName,runtime,billing_mode:billingMode,currency,status:'pending',customer_note:billingMode==='hourly'?'Initial checkout covers a 24-hour reservation estimate; live hourly metering is not yet enabled.':null}).select('id').single();
  if(bookingError||!booking)redirect('/dashboard/instances/new?checkout=failed');
  if(method==='manual'){
-  const {data:request,error}=await supabase.from('payment_requests').insert({user_id:userId,amount,currency,method:'manual',provider_reference:'plan-booking:'+booking.id,status:'pending'}).select('id').single();
-  if(error||!request)redirect('/dashboard/instances/new?checkout=failed');
-  const {error:ticketError}=await supabase.from('billing_tickets').insert({user_id:userId,payment_request_id:request.id,external_ticket_url:DISCORD_INVITE,subject:'Manual payment verification · '+instanceName,status:'open'});
-  if(ticketError)redirect('/dashboard/instances/new?checkout=ticket_failed');
-  revalidatePath('/dashboard/instances/new');redirect('/dashboard/instances/new/manual-payment?request='+request.id+'&booking='+booking.id);
+  const {data:rows,error}=await supabase.rpc('create_manual_plan_checkout',{
+   p_plan_id:planId,p_instance_name:instanceName,p_runtime:runtime,p_billing_mode:billingMode,p_currency:currency
+  });
+  const order=Array.isArray(rows)?rows[0]:rows;
+  if(error||!order?.booking_id||!order?.payment_request_id)redirect('/dashboard/instances/new?checkout=failed');
+  revalidatePath('/dashboard/instances/new');
+  redirect('/dashboard/instances/new/manual-payment?request='+order.payment_request_id+'&booking='+order.booking_id);
  }
  if(method==='wallet'){
   const {data,error}=await supabase.rpc('pay_plan_with_wallet',{p_booking_id:booking.id});
