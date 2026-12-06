@@ -85,7 +85,7 @@ async function startWorkload(id){
 }
 async function execute(command){
  const id=String(command.instance_id||'');if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error('Invalid instance ID');
- if(command.command==='start')return startWorkload(id);
+ if(command.command==='deploy'||command.command==='start')return startWorkload(id);
  if(command.command==='stop')return stopWorkload(id);
  if(command.command==='restart'){await stopWorkload(id);return startWorkload(id);}
  if(command.command==='collect_logs')throw new Error('Log collection is not enabled on this agent version');
