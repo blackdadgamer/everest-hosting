@@ -31,11 +31,11 @@ function safeWorkload(id){
  const entry=path.resolve(cwd,String(item.entrypoint||''));
  if(!entry.startsWith(cwd+path.sep)||!fs.existsSync(entry))throw new Error('Workload entrypoint is missing or outside its directory');
  if(!fs.statSync(entry).isFile())throw new Error('Workload entrypoint is not a file');
- return {id,runtime:item.runtime,cwd,entry,envFile:item.env_file?path.resolve(cwd,String(item.env_file)):null};
+ const envFile=item.env_file?path.resolve(cwd,String(item.env_file)):null;\n if(envFile&&!envFile.startsWith(cwd+path.sep))throw new Error('Environment file escapes workload directory');\n return {id,runtime:item.runtime,cwd,entry,envFile};
 }
 function readEnv(file){
  if(!file)return {};
- if(!file.startsWith(ROOT+path.sep)||!fs.existsSync(file))throw new Error('Workload environment file is unavailable');
+ if(!fs.existsSync(file))throw new Error('Workload environment file is unavailable');
  const result={};
  for(const line of fs.readFileSync(file,'utf8').split(/\r?\n/)){
   const trimmed=line.trim();if(!trimmed||trimmed.startsWith('#'))continue;
@@ -100,8 +100,13 @@ function cpuPercent(){
  return total>0?Math.max(0,Math.min(100,Math.round((1-idle/total)*10000)/100)):0;
 }
 async function heartbeat(){
- const total=os.totalmem(),free=os.freemem();
- return api('/api/agent/v1/heartbeat',{agent_instance_id:AGENT_ID,agent_version:VERSION,cpu_percent:cpuPercent(),memory_total_mb:Math.floor(total/1048576),memory_used_mb:Math.floor((total-free)/1048576),active_instances:Object.keys(state()).filter(id=>{const r=state()[id];try{return isRunning(r.pid,safeWorkload(id).entry);}catch{return false;}}).length});
+ const total=os.totalmem(),free=os.freemem(),current=state(),workloads=[];
+ for(const id of Object.keys(loadManifest())){
+  try{const workload=safeWorkload(id),record=current[id],running=Boolean(record&&isRunning(record.pid,workload.entry));workloads.push({instance_id:id,status:running?'running':'stopped'});if(record&&!running)delete current[id];}
+  catch(error){console.error('Manifest entry skipped',id,error.message);}
+ }
+ saveState(current);
+ return api('/api/agent/v1/heartbeat',{agent_instance_id:AGENT_ID,agent_version:VERSION,cpu_percent:cpuPercent(),memory_total_mb:Math.floor(total/1048576),memory_used_mb:Math.floor((total-free)/1048576),active_instances:workloads.filter(x=>x.status==='running').length,workloads});
 }
 async function pollCommands(){
  const result=await api('/api/agent/v1/commands',{});
