@@ -10,6 +10,7 @@ export async function GET(request:NextRequest){
  const secret=process.env.ESEWA_SECRET_KEY;
  if(!secret||!payload.signature||!payload.signed_field_names||!payload.transaction_uuid)return NextResponse.redirect(new URL('/dashboard/instances/new?checkout=provider_unconfigured',request.url));
  const fields=payload.signed_field_names.split(',');
+ if(!['total_amount','transaction_uuid','product_code'].every(k=>fields.includes(k))||payload.product_code!==process.env.ESEWA_PRODUCT_CODE)return NextResponse.redirect(new URL('/dashboard/instances/new?checkout=signature_failed',request.url));
  const message=fields.map(k=>k+'='+String((payload as Record<string,unknown>)[k]??'')).join(',');
  const expected=createHmac('sha256',secret).update(message).digest('base64');
  const a=Buffer.from(expected),b=Buffer.from(payload.signature);
