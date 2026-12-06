@@ -167,3 +167,8 @@ returns void language sql security invoker set search_path=''
 as $$ select private.complete_agent_command(p_node_id,p_command_id,p_success,p_error); $$;
 revoke all on function public.complete_agent_command(uuid,uuid,boolean,text) from public,anon,authenticated;
 grant execute on function public.complete_agent_command(uuid,uuid,boolean,text) to service_role;
+
+-- The outbound agent API invokes the public invoker wrappers using the service-role key.
+grant usage on schema private to service_role;
+grant execute on function public.claim_agent_commands(uuid,integer) to service_role;
+grant execute on function public.complete_agent_command(uuid,uuid,boolean,text) to service_role;
