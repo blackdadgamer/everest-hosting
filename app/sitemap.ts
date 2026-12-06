@@ -1,0 +1,1 @@
+import type {MetadataRoute} from 'next';export default function sitemap():MetadataRoute.Sitemap{const base='https://hosting.everestai.cloud';return['/','/status','/login','/signup'].map(path=>({url:base+path,lastModified:new Date(),changeFrequency:path==='/'?'weekly':'monthly',priority:path==='/'?1:path==='/status'?.7:.4}))}
