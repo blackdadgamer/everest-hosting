@@ -3,7 +3,6 @@ import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
 
 const API=(process.env.EVEREST_HOSTING_API||'https://hosting.everestai.cloud').replace(/\/$/,'');
 const TOKEN=process.env.EVEREST_AGENT_TOKEN||'';
@@ -12,7 +11,7 @@ const ROOT=path.resolve(process.env.EVEREST_WORKLOADS_DIR||'./workloads');
 const MANIFEST=path.resolve(process.env.EVEREST_WORKLOADS_FILE||'./workloads.json');
 const STATE=path.resolve(process.env.EVEREST_AGENT_STATE||'./agent-state.json');
 const AGENT_ID=process.env.EVEREST_AGENT_ID||os.hostname();
-const VERSION='0.1.0';
+const VERSION='0.1.1';
 if(!TOKEN||!/^evh_[A-Za-z0-9_-]{40,}$/.test(TOKEN)){console.error('EVEREST_AGENT_TOKEN is missing or invalid');process.exit(1);}
 if(!NODE_ID){console.error('EVEREST_NODE_ID is required');process.exit(1);}
 
@@ -99,9 +98,30 @@ async function api(route,body){
 let previousCpu=os.cpus().map(c=>({...c.times}));
 function cpuPercent(){
  const current=os.cpus().map(c=>c.times);let idle=0,total=0;
- for(let i=0;i<current.length;i++){const before=previousCpu[i]?.idle??0;const now=current[i];const old=previousCpu[i]||now;idle+=now.idle-before;for(const key of Object.keys(now))total+=now[key]-(old[key]||0);}
+ for(let i=0;i<current.length;i++){const now=current[i],old=previousCpu[i]||now;idle+=now.idle-(old.idle||0);for(const key of Object.keys(now))total+=now[key]-(old[key]||0);}
  previousCpu=current.map(c=>({...c}));
  return total>0?Math.max(0,Math.min(100,Math.round((1-idle/total)*10000)/100)):0;
+}
+function readTemperatureC(){
+ // Android/Linux thermal sysfs commonly exposes millidegrees Celsius.
+ // Some devices deny access or expose vendor-specific values; report null then.
+ const roots=['/sys/class/thermal','/sys/devices/virtual/thermal'];
+ const readings=[];
+ for(const root of roots){
+  let entries;try{entries=fs.readdirSync(root);}catch{continue;}
+  for(const name of entries){
+   if(!/^thermal_zone\d+$/.test(name))continue;
+   for(const filename of ['temp']){
+    try{
+     const raw=fs.readFileSync(path.join(root,name,filename),'utf8').trim();
+     if(!/^-?\d+(?:\.\d+)?$/.test(raw))continue;
+     const value=Number(raw),celsius=Math.abs(value)>1000?value/1000:value;
+     if(Number.isFinite(celsius)&&celsius>=-20&&celsius<=120)readings.push(celsius);
+    }catch{}
+   }
+  }
+ }
+ return readings.length?Math.round(Math.max(...readings)*10)/10:null;
 }
 async function heartbeat(){
  const total=os.totalmem(),free=os.freemem(),current=state(),workloads=[];
@@ -110,7 +130,7 @@ async function heartbeat(){
   catch(error){console.error('Manifest entry skipped',id,error.message);}
  }
  saveState(current);
- return api('/api/agent/v1/heartbeat',{agent_instance_id:AGENT_ID,agent_version:VERSION,cpu_percent:cpuPercent(),memory_total_mb:Math.floor(total/1048576),memory_used_mb:Math.floor((total-free)/1048576),active_instances:workloads.filter(x=>x.status==='running').length,workloads});
+ return api('/api/agent/v1/heartbeat',{agent_instance_id:AGENT_ID,agent_version:VERSION,cpu_percent:cpuPercent(),memory_total_mb:Math.floor(total/1048576),memory_used_mb:Math.floor((total-free)/1048576),temperature_c:readTemperatureC(),active_instances:workloads.filter(x=>x.status==='running').length,workloads});
 }
 async function pollCommands(){
  const result=await api('/api/agent/v1/commands',{});
