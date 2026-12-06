@@ -14,7 +14,7 @@ export async function reviewPaymentRequest(formData: FormData) {
   const note = String(formData.get('review_note') ?? '').trim().slice(0, 1000);
 
   if (!/^[0-9a-f-]{36}$/i.test(requestId) || !['approve', 'reject'].includes(decision)) {
-    redirect('/dashboard/admin?error=invalid');
+    redirect('/admin?error=invalid');
   }
 
   const {error} = await supabase.rpc('review_payment_request', {
@@ -23,8 +23,8 @@ export async function reviewPaymentRequest(formData: FormData) {
     p_review_note: note || null,
   });
 
-  if (error) redirect('/dashboard/admin?error=review');
-  revalidatePath('/dashboard/admin');
+  if (error) redirect('/admin?error=review');
+  revalidatePath('/admin');
   revalidatePath('/dashboard/wallet');
-  redirect('/dashboard/admin?reviewed=1');
+  redirect('/admin?reviewed=1');
 }
