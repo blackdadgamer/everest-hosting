@@ -17,7 +17,6 @@ export default async function DashboardLayout({children}:{children:React.ReactNo
  ]);
  const access=accessData as {roles?:string[]}|null;
  const roles=access?.roles||[];
- const isAdmin=roles.includes('admin');
  const isSupervisor=roles.includes('supervisor');
  const displayName=profile?.display_name||user?.user?.email?.split('@')[0]||'Account';
  return <div className='min-h-screen bg-ink lg:pl-64'>
