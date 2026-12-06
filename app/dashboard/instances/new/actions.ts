@@ -28,7 +28,8 @@ export async function createPlanCheckout(formData:FormData){
  if(method==='wallet'){
   const {data,error}=await supabase.rpc('pay_plan_with_wallet',{p_booking_id:booking.id});
   if(error||!data)redirect('/dashboard/instances/new?checkout=wallet_failed');
-  revalidatePath('/dashboard/wallet');revalidatePath('/dashboard/instances/new');redirect('/dashboard/instances/new?checkout=wallet_paid');
+  revalidatePath('/dashboard/wallet');revalidatePath('/dashboard/instances');revalidatePath('/dashboard');revalidatePath('/dashboard/instances/new');
+  redirect('/dashboard/instances/new?checkout=wallet_paid');
  }
  const {data:intentRows,error:intentError}=await supabase.rpc('create_plan_payment_intent',{p_booking_id:booking.id,p_provider:method});
  const intent=Array.isArray(intentRows)?intentRows[0]:intentRows;
