@@ -31,6 +31,7 @@ For Python, set runtime to python and use an entrypoint such as main.py. Directo
 
 ## Supported commands
 
+- deploy (starts an operator-prepared workload after host assignment)
 - start
 - stop
 - restart
