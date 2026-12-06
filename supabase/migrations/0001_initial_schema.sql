@@ -129,7 +129,7 @@ as $$
 begin
  insert into public.profiles(id,email,display_name)
  values(new.id,coalesce(new.email,''),coalesce(new.raw_user_meta_data->>'display_name',''));
- insert into public.wallets(user_id,currency,balance) values(new.id,'NPR',0);
+ insert into public.wallets(user_id,currency,balance) values(new.id,'NPR',0),(new.id,'USD',0),(new.id,'INR',0);
  return new;
 end;
 $$;
