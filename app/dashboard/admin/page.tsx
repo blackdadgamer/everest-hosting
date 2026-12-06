@@ -4,7 +4,7 @@ import {createClient} from '@/lib/supabase/server';
 import {ShieldCheck,Users,Server,Bot,CreditCard,Activity,ArrowUpRight} from 'lucide-react';
 export const metadata={title:'Administration'};
 export default async function AdminDashboard(){
- const s=await createClient();const{data:{claims}}=await s.auth.getClaims();if(!claims?.sub)redirect('/login');
+ const s=await createClient();const{data:claimsData}=await s.auth.getClaims();const claims=claimsData?.claims;if(!claims?.sub)redirect('/login');
  const{data:profile}=await s.from('profiles').select('role').eq('id',claims.sub).maybeSingle();if(profile?.role!=='admin')redirect('/dashboard');
  const [{count:customers},{count:instances},{count:pending},{count:nodes}]=await Promise.all([
   s.from('profiles').select('*',{count:'exact',head:true}).eq('role','customer'),
