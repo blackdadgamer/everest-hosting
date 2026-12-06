@@ -37,3 +37,27 @@ end;
 $$;
 revoke all on function private.complete_agent_command(uuid,uuid,boolean,text) from public,anon,authenticated;
 grant execute on function private.complete_agent_command(uuid,uuid,boolean,text) to service_role;
+
+create or replace function private.report_agent_workload_status(p_node_id uuid,p_instance_id uuid,p_status text)
+returns void language plpgsql security definer set search_path=''
+as $$
+begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception 'Service role required'; end if;
+ if p_status not in ('running','stopped') then raise exception 'Invalid workload status'; end if;
+ update public.instances
+  set status=p_status::public.instance_status,
+      started_at=case when p_status='running' and status<>'running' then now() else started_at end,
+      stopped_at=case when p_status='stopped' and status<>'stopped' then now() else stopped_at end,
+      last_health_check_at=now()
+  where id=p_instance_id and node_id=p_node_id;
+ if not found then raise exception 'Instance is not assigned to this node'; end if;
+end;
+$$;
+revoke all on function private.report_agent_workload_status(uuid,uuid,text) from public,anon,authenticated;
+grant execute on function private.report_agent_workload_status(uuid,uuid,text) to service_role;
+create or replace function public.report_agent_workload_status(p_node_id uuid,p_instance_id uuid,p_status text)
+returns void language sql security invoker set search_path=''
+as $$ select private.report_agent_workload_status(p_node_id,p_instance_id,p_status); $$;
+revoke all on function public.report_agent_workload_status(uuid,uuid,text) from public,anon,authenticated;
+grant execute on function public.report_agent_workload_status(uuid,uuid,text) to service_role;
+grant usage on schema private to service_role;
