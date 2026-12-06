@@ -33,13 +33,7 @@ export async function POST(request:Request){
   if(!item||typeof item!=='object')continue;
   const workload=item as {instance_id?:unknown;status?:unknown};
   if(typeof workload.instance_id!=='string'||!/^([0-9a-f-]{36})$/i.test(workload.instance_id)||!['running','stopped'].includes(String(workload.status)))continue;
-  const running=workload.status==='running';
-  const {error:workloadError}=await admin.from('instances').update({
-   status:running?'running':'stopped',
-   started_at:running?now:undefined,
-   stopped_at:running?null:now,
-   last_health_check_at:now
-  }).eq('id',workload.instance_id).eq('node_id',agent.nodeId);
+  const {error:workloadError}=await admin.rpc('report_agent_workload_status',{p_node_id:agent.nodeId,p_instance_id:workload.instance_id,p_status:String(workload.status)});
   if(workloadError)return NextResponse.json({error:'Workload telemetry update failed'},{status:500});
  }
  return NextResponse.json({ok:true,server_time:now});
