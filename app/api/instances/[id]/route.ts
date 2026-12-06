@@ -24,7 +24,9 @@ export async function GET(request:Request,{params}:{params:Promise<{id:string}>}
     .eq('id',id).eq('user_id',userId).maybeSingle();
   if(error)return NextResponse.json({error:'Could not retrieve instance'},{status:500});
   if(!data)return NextResponse.json({error:'Instance not found'},{status:404});
-  const node=data.compute_nodes as {name:string|null;status:string;last_heartbeat_at:string|null;cpu_percent:number|null}|null;
+  // Supabase's generated relationship type exposes this join as an array.
+  const nodeRows=data.compute_nodes as {name:string|null;status:string;last_heartbeat_at:string|null;cpu_percent:number|null}[]|null;
+  const node=nodeRows?.[0]??null;
   const hostOnline=Boolean(node?.status==='online'&&node.last_heartbeat_at&&Date.now()-new Date(node.last_heartbeat_at).getTime()<90000);
   return NextResponse.json({
     instance:{id:data.id,name:data.name,runtime:data.runtime,status:data.status,billing_mode:data.billing_mode,currency:data.currency,created_at:data.created_at,updated_at:data.updated_at,started_at:data.started_at,stopped_at:data.stopped_at,last_health_check_at:data.last_health_check_at},
