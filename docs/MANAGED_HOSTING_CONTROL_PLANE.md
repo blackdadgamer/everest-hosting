@@ -5,7 +5,7 @@
 1. Sign in to the customer console.
 2. Open **Buy hosting**, choose a plan, configure the bot instance and complete checkout.
 3. A verified/approved booking is materialized into an instances row by the database trigger. The customer sees the instance immediately with a **Provisioning** status.
-4. Once an operator assigns the instance to a healthy host and the host runtime has deployed it, the instance console exposes Start, Stop and Restart.
+4. Once an operator has staged the trusted workload directory and manifest on a healthy host, assigning the instance queues a deploy command. After the host agent confirms it is running, the instance console exposes Start, Stop and Restart.
 5. Customers see the assigned host's reported health and the instance's actual lifecycle status. Host maintenance, node enrollment, capacity and deployment remain operator responsibilities.
 
 Wallet payments are approved in the same database transaction as the wallet debit. Verified eSewa/Khalti settlements and staff-approved manual payments update the same booking status, so the materialization trigger is shared by all payment paths.
