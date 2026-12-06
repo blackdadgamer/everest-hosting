@@ -12,7 +12,8 @@ export default async function InstanceConsole({params,searchParams}:Props){
  if(error||!instance)notFound();
  const plan=instance.compute_plans as {name?:string;memory_mb?:number;cpu_millicores?:number}|null;
  const node=instance.compute_nodes as {name?:string;status?:string;last_heartbeat_at?:string;cpu_percent?:number;available_memory_mb?:number;total_memory_mb?:number}|null;
- const ready=Boolean(instance.node_id&&node?.status==='online');
+ const hostFresh=Boolean(node?.status==='online'&&node.last_heartbeat_at&&Date.now()-new Date(node.last_heartbeat_at).getTime()<90000);
+ const ready=Boolean(instance.node_id&&hostFresh);
  const elapsed=instance.started_at?Math.max(0,Math.floor((Date.now()-new Date(instance.started_at).getTime())/1000)):0;
  const uptime=instance.status==='running'&&instance.started_at?[Math.floor(elapsed/86400)+'d',Math.floor((elapsed%86400)/3600)+'h',Math.floor((elapsed%3600)/60)+'m'].join(' '):'Not running';
  const statusTone=instance.status==='running'?'text-lime':instance.status==='failed'?'text-red-300':'text-amber-200';
