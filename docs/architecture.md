@@ -21,3 +21,14 @@ Standalone managed-compute product operated by Everest AI. Initial workload: cus
 7. Verify payment webhook signatures and idempotency before crediting funds.
 
 Initial UI and auth scaffold only; live payment processing and host agents are not enabled.
+
+
+## Database foundation
+The dedicated Supabase project has three ordered migrations. The schema contains profiles, multi-currency wallets, compute plans/nodes, instances/deployments, wallet transactions, usage sessions, payment requests, billing tickets, audit logs, agent heartbeats and agent commands. All 13 public application tables have RLS enabled.
+
+Ownership is enforced in RLS and with composite foreign keys so deployment and usage rows cannot claim another customer's instance, and ledger rows cannot reference a wallet belonging to another user or currency. Updated timestamps are maintained by database triggers. Auth profile contact/display fields are synchronized from Auth updates.
+
+The admin helper lives in the non-exposed `private` schema. Privileged writes remain server-only. The platform-managed `public.rls_auto_enable()` event-trigger function is not callable by anon/authenticated API roles.
+
+## Current launch status
+The schema is applied and security-advisor clean at the time of the last verification. This does not mean the service is ready to sell compute: the UI still has disabled deployment and ticket actions, no live payment processor/manual payment approval workflow, no deployed host-agent protocol, no metering/charge worker, and no production monitoring. Do not enable customer workloads or collect hosting payments until those launch gates are implemented and tested.
