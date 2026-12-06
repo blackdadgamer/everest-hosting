@@ -56,7 +56,7 @@ The API does not expose arbitrary command execution. The host-side runner must m
 
 During node enrollment, an operator records a conservative CPU capacity and reserved RAM. Do not enter the phone's advertised hardware maximum as sellable capacity. Use measured sustained capacity after Android, Termux, monitoring, the agent, thermal limits and safety headroom.
 
-A host must send a heartbeat within 90 seconds before it can receive new assignments or customer power commands. Assignment checks the plan's RAM and CPU requirements against remaining configured capacity. These are scheduling reservations, not proof of OS-enforced isolation.
+A host must send a heartbeat within 90 seconds before it can receive new assignments or customer power commands. Customer consoles also disable power controls when the host heartbeat is stale. Assignment checks the plan's RAM and CPU requirements against remaining configured capacity. These are scheduling reservations, not proof of OS-enforced isolation.
 
 ## Samsung M11 deployment gate
 
