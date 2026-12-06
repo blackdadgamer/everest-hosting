@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server';
+import {isIP} from 'node:net';
 import {authenticateHostAgent} from '@/lib/agent/auth';
 import {createAdminClient} from '@/lib/supabase/admin';
 
@@ -13,7 +14,8 @@ export async function POST(request:Request){
  if(cpu===null||memory===null||used===null||used>memory)return NextResponse.json({error:'Invalid telemetry'},{status:400});
  const admin=createAdminClient();
  const now=new Date().toISOString();
- const forwarded=request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||null;
+ const candidate=request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||request.headers.get('x-real-ip')||'';
+ const forwarded=isIP(candidate)?candidate:null;
  const {error}=await admin.from('compute_nodes').update({
   status:'online',agent_version:typeof body.agent_version==='string'?body.agent_version.slice(0,40):null,
   total_memory_mb:Math.floor(memory),available_memory_mb:Math.max(0,Math.floor(memory-used)),
