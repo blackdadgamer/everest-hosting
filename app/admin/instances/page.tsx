@@ -9,7 +9,7 @@ export default async function InstanceOperations({searchParams}:Props){
  const s=await createClient();const {data:claims}=await s.auth.getClaims();if(!claims?.claims?.sub)redirect('/login');
  const {data:access}=await s.rpc('current_user_access');if(!(access as {roles?:string[]}|null)?.roles?.includes('admin'))redirect('/dashboard');
  const [{data:instances},{data:nodes},params]=await Promise.all([
-  s.from('instances').select('id,name,runtime,status,created_at,compute_plans(name,memory_mb,cpu_millicores),profiles(email)').is('node_id',null).eq('status','provisioning').order('created_at',{ascending:true}),
+  s.from('instances').select('id,name,runtime,status,created_at,compute_plans(name,memory_mb,cpu_millicores)').is('node_id',null).eq('status','provisioning').order('created_at',{ascending:true}),
   s.from('compute_nodes').select('id,name,region,status,last_heartbeat_at,available_memory_mb,allocated_memory_mb,reserved_memory_mb,cpu_capacity_millicores,cpu_allocated_millicores').eq('status','online').order('name'),
   searchParams
  ]);
