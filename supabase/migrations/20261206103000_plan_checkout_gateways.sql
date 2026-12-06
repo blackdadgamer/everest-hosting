@@ -142,7 +142,7 @@ begin
  select * into v_wallet from public.wallets where user_id=auth.uid() and currency=v_booking.currency for update;
  if not found or v_wallet.balance<v_amount then raise exception 'Insufficient wallet funds'; end if;
  insert into public.wallet_transactions(wallet_id,user_id,kind,amount,currency,reference,description,idempotency_key)
- values(v_wallet.id,auth.uid(),'subscription_charge',-v_amount,v_booking.currency,p_booking_id::text,
+ values(v_wallet.id,auth.uid(),'compute_charge',-v_amount,v_booking.currency,p_booking_id::text,
   'Compute plan checkout · '||v_plan.name,'plan-wallet:'||p_booking_id::text)
  returning id into v_tx;
  update public.wallets set balance=balance-v_amount where id=v_wallet.id;
