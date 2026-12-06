@@ -168,3 +168,31 @@ end;
 $$;
 revoke all on function public.set_payment_provider_reference_service(uuid,text) from public,anon,authenticated;
 grant execute on function public.set_payment_provider_reference_service(uuid,text) to service_role;
+
+-- Move authenticated SECURITY DEFINER routines out of the exposed API schema.
+alter function public.create_plan_payment_intent(uuid,text) set schema private;
+alter function public.pay_plan_with_wallet(uuid) set schema private;
+alter function public.attach_payment_provider_reference(uuid,text) set schema private;
+revoke all on function private.create_plan_payment_intent(uuid,text) from public,anon;
+revoke all on function private.pay_plan_with_wallet(uuid) from public,anon;
+revoke all on function private.attach_payment_provider_reference(uuid,text) from public,anon;
+grant usage on schema private to authenticated;
+grant execute on function private.create_plan_payment_intent(uuid,text) to authenticated;
+grant execute on function private.pay_plan_with_wallet(uuid) to authenticated;
+grant execute on function private.attach_payment_provider_reference(uuid,text) to authenticated;
+create or replace function public.create_plan_payment_intent(p_booking_id uuid,p_provider text)
+returns table(intent_id uuid,amount numeric,currency char(3))
+language sql security invoker set search_path=''
+as $$ select * from private.create_plan_payment_intent(p_booking_id,p_provider); $$;
+create or replace function public.pay_plan_with_wallet(p_booking_id uuid)
+returns uuid language sql security invoker set search_path=''
+as $$ select private.pay_plan_with_wallet(p_booking_id); $$;
+create or replace function public.attach_payment_provider_reference(p_intent_id uuid,p_provider_reference text)
+returns void language sql security invoker set search_path=''
+as $$ select private.attach_payment_provider_reference(p_intent_id,p_provider_reference); $$;
+revoke all on function public.create_plan_payment_intent(uuid,text) from public,anon;
+revoke all on function public.pay_plan_with_wallet(uuid) from public,anon;
+revoke all on function public.attach_payment_provider_reference(uuid,text) from public,anon;
+grant execute on function public.create_plan_payment_intent(uuid,text) to authenticated;
+grant execute on function public.pay_plan_with_wallet(uuid) to authenticated;
+grant execute on function public.attach_payment_provider_reference(uuid,text) to authenticated;
