@@ -27,8 +27,9 @@ begin
    set status=case v_command.command when 'start' then 'running'::public.instance_status
                                      when 'stop' then 'stopped'::public.instance_status
                                      when 'restart' then 'running'::public.instance_status
+                                     when 'deploy' then 'running'::public.instance_status
                                      else status end,
-       started_at=case when v_command.command in ('start','restart') then now() else started_at end,
+       started_at=case when v_command.command in ('start','restart','deploy') then now() else started_at end,
        stopped_at=case when v_command.command='stop' then now() else null end,
        last_health_check_at=now()
    where id=v_command.instance_id and node_id=p_node_id;
