@@ -71,7 +71,9 @@ async function startWorkload(id){
  const out=fs.openSync(path.join(workload.cwd,'logs','stdout.log'),'a',0o600);
  const err=fs.openSync(path.join(workload.cwd,'logs','stderr.log'),'a',0o600);
  const executable=workload.runtime==='nodejs'?process.execPath:(process.env.EVEREST_PYTHON_BIN||'python3');
- const child=spawn(executable,[workload.entry],{cwd:workload.cwd,env:{...process.env,...readEnv(workload.envFile)},stdio:['ignore',out,err],detached:true});
+ const childEnv={...process.env,...readEnv(workload.envFile)};
+ for(const key of Object.keys(childEnv))if(key.startsWith('EVEREST_AGENT_')||key.startsWith('EVEREST_HOSTING_')||key.startsWith('EVEREST_WORKLOADS_'))delete childEnv[key];
+ const child=spawn(executable,[workload.entry],{cwd:workload.cwd,env:childEnv,stdio:['ignore',out,err],detached:true});
  fs.closeSync(out);fs.closeSync(err);
  await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject);});
  child.unref();
