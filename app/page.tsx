@@ -5,15 +5,15 @@ import {Brand,Nav} from '@/components/brand';
 const capabilities=[
   {number:'01',icon:Bot,title:'Built around bots',copy:'A home for the Discord bots you build, maintain and depend on. Keep the important work in one place.'},
   {number:'02',icon:Terminal,title:'A console that makes sense',copy:'See your instances, runtime details, deployments and usage without digging through a maze of server tools.'},
-  {number:'03',icon:Clock3,title:'Billing with a clear meter',copy:'Choose hourly flexibility or a monthly plan. Understand the rate and billing rules before you commit.'},
+  {number:'03',icon:Wallet,title:'A wallet with a clear ledger',copy:'Track balances, submit manual top-up requests and review every verified credit or compute charge in one place.'},
   {number:'04',icon:ShieldCheck,title:'Boundaries by design',copy:'Account-scoped data, protected billing records and a separate host-agent architecture are part of the foundation.'}
 ];
 const questions=[
   ['What can I host?','The first focus is Discord bots and lightweight services, with Node.js and Python runtimes planned.'],
   ['Is hosting available right now?','The account and control-plane foundation is in place. Workload provisioning, metering and payment flows are still being tested before public launch.'],
-  ['How will billing work?','The platform is designed for hourly compute and monthly plans. Exact rates, resource limits and billing rules will be shown before deployment is enabled.'],
+  ['How will billing work?','Wallet credit is designed to fund hourly compute or monthly plans. Usage metering and automated charging are still being tested; rates and resource limits will be shown before deployment is enabled.'],
   ['Which currencies will be supported?','The planned billing currencies are NPR, USD and INR. Availability will be confirmed before launch.'],
-  ['How do manual payments work?','The planned process uses a billing support request. Funds will only be credited after a payment is reviewed and verified.']
+  ['How do wallet top-ups work?','Submit a top-up request from your wallet with its payment reference. Staff must verify the payment before crediting your balance. Automated eSewa, Khalti, PayPal and card checkout are not connected yet.']
 ];
 
 export const metadata={title:'Everest Hosting — A home for your bots',description:'A focused hosting platform for Discord bots and lightweight services. Manage instances, deployments and billing from one considered control plane.'};
