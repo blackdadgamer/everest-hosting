@@ -28,5 +28,19 @@ export async function POST(request:Request){
   active_instances:number(body.active_instances,0,10000)??0
  });
  if(historyError)return NextResponse.json({error:'Heartbeat history write failed'},{status:500});
+ const workloads=Array.isArray(body.workloads)?body.workloads.slice(0,500):[];
+ for(const item of workloads){
+  if(!item||typeof item!=='object')continue;
+  const workload=item as {instance_id?:unknown;status?:unknown};
+  if(typeof workload.instance_id!=='string'||!/^([0-9a-f-]{36})$/i.test(workload.instance_id)||!['running','stopped'].includes(String(workload.status)))continue;
+  const running=workload.status==='running';
+  const {error:workloadError}=await admin.from('instances').update({
+   status:running?'running':'stopped',
+   started_at:running?now:undefined,
+   stopped_at:running?null:now,
+   last_health_check_at:now
+  }).eq('id',workload.instance_id).eq('node_id',agent.nodeId);
+  if(workloadError)return NextResponse.json({error:'Workload telemetry update failed'},{status:500});
+ }
  return NextResponse.json({ok:true,server_time:now});
 }
