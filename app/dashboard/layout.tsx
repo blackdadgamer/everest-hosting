@@ -4,7 +4,7 @@ import {createClient} from '@/lib/supabase/server';
 import {Brand} from '@/components/brand';
 import {Activity,Bot,CreditCard,LayoutDashboard,LifeBuoy,LogOut,Server,Wallet,UserRound,Headset} from 'lucide-react';
 
-const links=[{href:'/dashboard',label:'Overview',icon:LayoutDashboard},{href:'/dashboard/bots',label:'Bots running',icon:Bot},{href:'/dashboard/instances',label:'Instances',icon:Server},{href:'/dashboard/wallet',label:'Wallet',icon:Wallet},{href:'/dashboard/billing',label:'Billing',icon:CreditCard},{href:'/dashboard/support',label:'Support',icon:LifeBuoy}];
+const links=[{href:'/dashboard',label:'Overview',icon:LayoutDashboard},{href:'/dashboard/bots',label:'My Bots',icon:Bot},{href:'/dashboard/instances',label:'Instances',icon:Server},{href:'/dashboard/wallet',label:'Wallet',icon:Wallet},{href:'/dashboard/billing',label:'Billing',icon:CreditCard},{href:'/dashboard/support',label:'Support',icon:LifeBuoy}];
 export default async function DashboardLayout({children}:{children:React.ReactNode}){
  const supabase=await createClient();
  const{data:claimsData}=await supabase.auth.getClaims();
