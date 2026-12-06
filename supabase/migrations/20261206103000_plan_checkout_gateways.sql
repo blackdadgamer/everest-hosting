@@ -37,8 +37,9 @@ begin
   end if;
   if v_amount <= 0 then raise exception 'Plan price is not configured'; end if;
 
-  insert into public.payment_intents(user_id,provider,amount,currency,status,idempotency_key,expires_at,booking_id)
-  values(auth.uid(),p_provider,v_amount,'NPR','pending','plan:'||p_booking_id::text,now()+interval '30 minutes',p_booking_id)
+  v_intent := gen_random_uuid();
+  insert into public.payment_intents(id,user_id,provider,amount,currency,status,provider_reference,idempotency_key,expires_at,booking_id)
+  values(v_intent,auth.uid(),p_provider,v_amount,'NPR','pending',v_intent::text,'plan:'||p_booking_id::text,now()+interval '30 minutes',p_booking_id)
   on conflict (idempotency_key) do update set provider=excluded.provider
   returning id into v_intent;
 
@@ -82,7 +83,7 @@ declare
   v_intent public.payment_intents%rowtype;
   v_booking public.plan_bookings%rowtype;
 begin
-  if coalesce(auth.role(),'') <> 'service_role' then raise exception 'Service role required'; end if;
+  if coalesce(current_setting('request.jwt.claim.role', true),'') <> 'service_role' then raise exception 'Service role required'; end if;
   select * into v_intent from public.payment_intents
    where id=p_intent_id and provider=p_provider
    for update;
@@ -111,3 +112,59 @@ grant execute on function public.settle_plan_payment_intent(uuid,text,text) to s
 
 create index if not exists payment_intents_booking_status_idx
   on public.payment_intents(booking_id,status);
+
+-- Wallet checkout is atomic: debit, immutable ledger entry, and booking approval share one transaction.
+create or replace function public.pay_plan_with_wallet(p_booking_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+ v_booking public.plan_bookings%rowtype;
+ v_plan public.compute_plans%rowtype;
+ v_wallet public.wallets%rowtype;
+ v_amount numeric(14,2);
+ v_tx uuid;
+begin
+ if auth.uid() is null then raise exception 'Authentication required'; end if;
+ select * into v_booking from public.plan_bookings where id=p_booking_id and user_id=auth.uid() and status='pending' for update;
+ if not found then raise exception 'Booking unavailable'; end if;
+ select * into v_plan from public.compute_plans where id=v_booking.plan_id and is_active=true;
+ if not found then raise exception 'Plan unavailable'; end if;
+ if v_booking.currency='NPR' then
+  v_amount:=case when v_booking.billing_mode='hourly' then greatest(1,ceil(v_plan.hourly_rate_npr*24*100)/100) else v_plan.monthly_rate_npr end;
+ elsif v_booking.currency='USD' then
+  v_amount:=case when v_booking.billing_mode='hourly' then greatest(0.01,ceil(v_plan.hourly_rate_usd*24*100)/100) else v_plan.monthly_rate_usd end;
+ else
+  v_amount:=case when v_booking.billing_mode='hourly' then greatest(1,ceil(v_plan.hourly_rate_inr*24*100)/100) else v_plan.monthly_rate_inr end;
+ end if;
+ select * into v_wallet from public.wallets where user_id=auth.uid() and currency=v_booking.currency for update;
+ if not found or v_wallet.balance<v_amount then raise exception 'Insufficient wallet funds'; end if;
+ insert into public.wallet_transactions(wallet_id,user_id,kind,amount,currency,reference,description,idempotency_key)
+ values(v_wallet.id,auth.uid(),'subscription_charge',-v_amount,v_booking.currency,p_booking_id::text,
+  'Compute plan checkout · '||v_plan.name,'plan-wallet:'||p_booking_id::text)
+ returning id into v_tx;
+ update public.wallets set balance=balance-v_amount where id=v_wallet.id;
+ update public.plan_bookings set status='approved',updated_at=now() where id=p_booking_id;
+ insert into public.audit_logs(actor_id,action,target_type,target_id,metadata)
+ values(auth.uid(),'plan.wallet_paid','plan_booking',p_booking_id::text,jsonb_build_object('amount',v_amount,'currency',v_booking.currency,'transaction_id',v_tx));
+ return v_tx;
+end;
+$$;
+revoke all on function public.pay_plan_with_wallet(uuid) from public,anon;
+grant execute on function public.pay_plan_with_wallet(uuid) to authenticated;
+
+-- Provider callbacks can update provider references only after the payment provider's server response is verified.
+create or replace function public.set_payment_provider_reference_service(p_intent_id uuid,p_provider_reference text)
+returns void language plpgsql security definer set search_path=''
+as $$
+begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception 'Service role required'; end if;
+ update public.payment_intents set provider_reference=p_provider_reference
+ where id=p_intent_id and provider='esewa' and status in ('pending','processing');
+ if not found then raise exception 'Payment intent unavailable'; end if;
+end;
+$$;
+revoke all on function public.set_payment_provider_reference_service(uuid,text) from public,anon,authenticated;
+grant execute on function public.set_payment_provider_reference_service(uuid,text) to service_role;
