@@ -38,6 +38,8 @@ begin
         cpu_allocated_millicores=cpu_allocated_millicores+v_plan.cpu_millicores
   where id=p_node_id;
  update public.instances set node_id=p_node_id where id=p_instance_id;
+ insert into public.agent_commands(node_id,instance_id,command,payload,status,expires_at)
+ values(p_node_id,p_instance_id,'deploy',jsonb_build_object('plan_id',v_plan.id,'memory_mb',v_plan.memory_mb,'cpu_millicores',v_plan.cpu_millicores),'queued',now()+interval '15 minutes');
  insert into public.audit_logs(actor_id,action,target_type,target_id,metadata)
  values(auth.uid(),'instance.host_assigned','instance',p_instance_id::text,
    jsonb_build_object('node_id',p_node_id,'memory_mb',v_plan.memory_mb,'cpu_millicores',v_plan.cpu_millicores));
