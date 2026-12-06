@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowRight,ArrowUpRight,Activity,Blocks,Bot,Check,ChevronDown,Cpu,Database,LockKeyhole,Network,Server,ShieldCheck,Sparkles,Terminal,Wallet,Zap} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,Activity,Blocks,Bot,Check,ChevronDown,Cpu,Database,LockKeyhole,Network,Server,Sparkles,Terminal,Wallet} from 'lucide-react';
 import {Brand,Nav} from '@/components/brand';
 
 export const metadata={
