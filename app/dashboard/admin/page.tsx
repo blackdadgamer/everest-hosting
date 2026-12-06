@@ -5,7 +5,7 @@ import {ShieldCheck,Users,Server,Bot,CreditCard,Activity,ArrowUpRight} from 'luc
 export const metadata={title:'Administration'};
 export default async function AdminDashboard(){
  const s=await createClient();const{data:claimsData}=await s.auth.getClaims();const claims=claimsData?.claims;if(!claims?.sub)redirect('/login');
- const{data:profile}=await s.from('profiles').select('role').eq('id',claims.sub).maybeSingle();if(profile?.role!=='admin')redirect('/dashboard');
+ const{data:accessData}=await s.rpc('current_user_access');const access=accessData as {roles?:string[]}|null;if(!access?.roles?.includes('admin'))redirect('/dashboard');
  const [{count:customers},{count:instances},{count:pending},{count:nodes}]=await Promise.all([
   s.from('profiles').select('*',{count:'exact',head:true}).eq('role','customer'),
   s.from('instances').select('*',{count:'exact',head:true}),
