@@ -67,3 +67,15 @@ end;
 $$;
 revoke all on function private.review_payment_request(uuid,text,text) from public,anon;
 grant execute on function private.review_payment_request(uuid,text,text) to authenticated;
+
+-- Keep the SECURITY DEFINER implementation private; expose only an invoker wrapper.
+alter function public.create_manual_plan_checkout(uuid,text,public.instance_runtime,public.billing_mode,char) set schema private;
+revoke all on function private.create_manual_plan_checkout(uuid,text,public.instance_runtime,public.billing_mode,char) from public,anon;
+grant usage on schema private to authenticated;
+grant execute on function private.create_manual_plan_checkout(uuid,text,public.instance_runtime,public.billing_mode,char) to authenticated;
+create or replace function public.create_manual_plan_checkout(p_plan_id uuid,p_instance_name text,p_runtime public.instance_runtime,p_billing_mode public.billing_mode,p_currency char)
+returns table(booking_id uuid,payment_request_id uuid,amount numeric,currency char(3))
+language sql security invoker set search_path=''
+as $$ select * from private.create_manual_plan_checkout(p_plan_id,p_instance_name,p_runtime,p_billing_mode,p_currency); $$;
+revoke all on function public.create_manual_plan_checkout(uuid,text,public.instance_runtime,public.billing_mode,char) from public,anon;
+grant execute on function public.create_manual_plan_checkout(uuid,text,public.instance_runtime,public.billing_mode,char) to authenticated;
