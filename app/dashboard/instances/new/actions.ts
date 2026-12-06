@@ -2,7 +2,6 @@
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
-const DISCORD_INVITE='https://discord.gg/vSwJ6dKgws';
 export async function createPlanCheckout(formData:FormData){
  const supabase=await createClient();const {data:claimsData}=await supabase.auth.getClaims();const userId=claimsData?.claims?.sub;
  if(!userId)redirect('/login');
@@ -15,7 +14,6 @@ export async function createPlanCheckout(formData:FormData){
  if(!plan)redirect('/dashboard/instances/new?checkout=unavailable');
  const rate=Number(plan[billingMode+'_rate_'+currency.toLowerCase()]);
  if(!Number.isFinite(rate)||rate<=0)redirect('/dashboard/instances/new?checkout=unpriced');
- const amount=Number((billingMode==='hourly'?rate*24:rate).toFixed(2));
  if(method==='manual'){
   const {data:rows,error}=await supabase.rpc('create_manual_plan_checkout',{
    p_plan_id:planId,p_instance_name:instanceName,p_runtime:runtime,p_billing_mode:billingMode,p_currency:currency
