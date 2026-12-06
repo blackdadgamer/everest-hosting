@@ -12,7 +12,9 @@ export default async function InstanceConsole({params,searchParams}:Props){
  if(error||!instance)notFound();
  const plan=instance.compute_plans as {name?:string;memory_mb?:number;cpu_millicores?:number}|null;
  const node=instance.compute_nodes as {name?:string;status?:string;last_heartbeat_at?:string;cpu_percent?:number;available_memory_mb?:number;total_memory_mb?:number}|null;
- const ready=Boolean(instance.node_id&&node?.status==='online');\n const elapsed=instance.started_at?Math.max(0,Math.floor((Date.now()-new Date(instance.started_at).getTime())/1000)):0;\n const uptime=instance.status==='running'&&instance.started_at?[Math.floor(elapsed/86400)+'d',Math.floor((elapsed%86400)/3600)+'h',Math.floor((elapsed%3600)/60)+'m'].join(' '):'Not running';
+ const ready=Boolean(instance.node_id&&node?.status==='online');
+ const elapsed=instance.started_at?Math.max(0,Math.floor((Date.now()-new Date(instance.started_at).getTime())/1000)):0;
+ const uptime=instance.status==='running'&&instance.started_at?[Math.floor(elapsed/86400)+'d',Math.floor((elapsed%86400)/3600)+'h',Math.floor((elapsed%3600)/60)+'m'].join(' '):'Not running';
  const statusTone=instance.status==='running'?'text-lime':instance.status==='failed'?'text-red-300':'text-amber-200';
  return <main className="min-h-screen bg-ink p-6"><div className="mx-auto max-w-5xl"><Link href="/dashboard/instances" className="inline-flex items-center gap-2 text-xs text-muted"><ArrowLeft size={14}/> My Instances</Link>
  <div className="mt-7 flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold tracking-widest text-lime">INSTANCE CONSOLE</p><h1 className="mt-2 text-3xl font-semibold">{instance.name}</h1><p className="mt-2 text-sm text-muted">{plan?.name||'Compute plan'} · {instance.runtime==='nodejs'?'Node.js':'Python'} · {instance.billing_mode} billing</p></div><span className={'rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs capitalize '+statusTone}>{instance.status}</span></div>
