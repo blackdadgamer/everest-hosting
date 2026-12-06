@@ -31,7 +31,9 @@ function safeWorkload(id){
  const entry=path.resolve(cwd,String(item.entrypoint||''));
  if(!entry.startsWith(cwd+path.sep)||!fs.existsSync(entry))throw new Error('Workload entrypoint is missing or outside its directory');
  if(!fs.statSync(entry).isFile())throw new Error('Workload entrypoint is not a file');
- const envFile=item.env_file?path.resolve(cwd,String(item.env_file)):null;\n if(envFile&&!envFile.startsWith(cwd+path.sep))throw new Error('Environment file escapes workload directory');\n return {id,runtime:item.runtime,cwd,entry,envFile};
+ const envFile=item.env_file?path.resolve(cwd,String(item.env_file)):null;
+ if(envFile&&!envFile.startsWith(cwd+path.sep))throw new Error('Environment file escapes workload directory');
+ return {id,runtime:item.runtime,cwd,entry,envFile};
 }
 function readEnv(file){
  if(!file)return {};
